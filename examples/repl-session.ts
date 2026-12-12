@@ -11,6 +11,8 @@
 import { withXcodeSession } from "@kleinpanic/xcode-mcp-sdk";
 
 const host = process.env["XCODE_HOST"] ?? "";
+// ExecuteSnippet runs the snippet in the context of a project source file.
+const sourceFile = process.argv[2] ?? "main.swift";
 
 await withXcodeSession({ host }, async (session) => {
   console.log("--- Swift REPL Session ---\n");
@@ -25,13 +27,13 @@ await withXcodeSession({ host }, async (session) => {
 
   for (const code of expressions) {
     console.log(`> ${code}`);
-    const result = await session.runSwiftREPL({ code });
+    const result = await session.executeSnippet(code, sourceFile);
 
-    if (result.output.trim()) {
-      console.log(result.output.trimEnd());
+    if (result.executionResults?.trim()) {
+      console.log(result.executionResults.trimEnd());
     }
     if (result.error) {
-      console.error(`Error: ${result.error}`);
+      console.error(`Error: ${result.error.message}`);
     }
     console.log();
   }

@@ -21,8 +21,8 @@ if (!filePath) {
 await withXcodeSession({ host }, async (session) => {
   console.log(`Rendering SwiftUI preview for ${filePath}...`);
 
-  // Get the preview
-  const preview = await session.getSwiftUIPreview({ filePath });
+  // RenderPreview returns the preview as a base64-encoded PNG.
+  const preview = await session.renderPreview(filePath);
 
   if (preview.error) {
     console.error(`Preview error: ${preview.error}`);
@@ -38,9 +38,4 @@ await withXcodeSession({ host }, async (session) => {
   const outPath = `/tmp/swiftui-audit-${Date.now()}.png`;
   writeFileSync(outPath, Buffer.from(preview.imageData, "base64"));
   console.log(`Preview saved: ${outPath}`);
-
-  // Also refresh the preview to ensure it's up to date
-  console.log("Refreshing preview...");
-  const refresh = await session.refreshSwiftUIPreview(filePath);
-  console.log(`Refresh: ${refresh.success ? "OK" : "failed"}`);
 });
